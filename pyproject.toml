@@ -1,0 +1,23 @@
+[project]
+name = "explainer"
+version = "0.1.0"
+description = "Narrated explainer videos, drawn with Manim, from a question or a document."
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "jsonschema>=4.26.0",
+    "manim>=0.22.0",
+    "ruff>=0.17.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.1.1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
