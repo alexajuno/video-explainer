@@ -24,6 +24,7 @@ from manim import (
     Succession,
     Text,
     VGroup,
+    VMobject,
     config,
 )
 
@@ -74,11 +75,12 @@ def card(
     content: str, color: str = TEXT, size: int = LABEL_SIZE, width: float | None = None
 ) -> VGroup:
     """A rounded box with text in it, for a part of a system, a state or a step. The text can hold
-    a line break (\\n). The box is as wide as `width`, or as the text and a margin."""
+    a line break (\\n). The box is as wide as `width`, but never narrower than the text and a
+    margin."""
     words = text(content, size, color)
     frame = RoundedRectangle(
         corner_radius=0.15,
-        width=width or words.width + 0.6,
+        width=max(width or 0, words.width + 0.6),
         height=words.height + 0.5,
         stroke_color=color,
         stroke_width=3,
@@ -156,8 +158,9 @@ class NarratedScene(Scene):
             self.check_layout(index)
 
     def check_layout(self, index: int) -> None:
-        """Notes the text that reaches past the safe margin or sits on other text, as the beat
-        ends. It compares the boxes of the text, not the picture."""
+        """Notes the text that reaches past the safe margin, sits on other text, or has a line
+        drawn through it (an arrow, an edge, a box too small for it), as the beat ends. It
+        compares the boxes of the text with points along each line, not the picture."""
         texts = [
             m
             for m in self.get_mobject_family_members()
@@ -185,10 +188,35 @@ class NarratedScene(Scene):
                 high = min(a_top, b_top) - max(a_bottom, b_bottom)
                 if wide > slack and high > slack:
                     problems.append(f"{where(texts[i])} overlaps {where(texts[j])}")
+        problems += self.lines_through_text(texts, boxes)
         shown = problems[:6]  # a broken scene can have hundreds
         if len(problems) > len(shown):
             shown.append(f"and {len(problems) - len(shown)} more")
         self.layout_problems += [f"beat {index}: {problem}" for problem in shown]
+
+    def lines_through_text(
+        self, texts: list[Text | MarkupText], boxes: list[tuple[float, float, float, float]]
+    ) -> list[str]:
+        glyphs = {id(part) for t in texts for part in t.get_family()}
+        inset = 0.04  # a line that only grazes the text's box is fine
+        problems = []
+        for m in self.get_mobject_family_members():
+            if (
+                id(m) in glyphs
+                or not isinstance(m, VMobject)
+                or len(m.points) == 0
+                or m.get_stroke_width() == 0
+                or m.get_stroke_opacity() == 0
+            ):
+                continue
+            points = [m.point_from_proportion(k / 48) for k in range(49)]
+            for t, (left, right, bottom, top) in zip(texts, boxes):
+                if any(
+                    left + inset < x < right - inset and bottom + inset < y < top - inset
+                    for x, y, _ in points
+                ):
+                    problems.append(f"a {type(m).__name__} is drawn through {where(t)}")
+        return problems
 
     def wait_for_line(self, fraction: float) -> None:
         """Inside a beat: holds the picture until `fraction` of the line has played, so that an

@@ -27,8 +27,8 @@ from explainer.llm import LLM, ErrorKind, LLMError, Usage
 from explainer.render import PROJECT_ROOT, render_scene
 
 MAX_ATTEMPTS = 3
-# The six real lines of the demo's pH video took 0.306 s a word on average, with tts-1.
-SECONDS_PER_WORD = 0.3
+# The circuit-breaker video took 0.41 to 0.47 s a word with gpt-4o-mini-tts (0.31 with tts-1).
+SECONDS_PER_WORD = 0.44
 TRIAL = {"width": 480, "height": 270, "fps": 10, "timeout": 120}
 
 PROMPTS = PROJECT_ROOT / "explainer" / "prompts"

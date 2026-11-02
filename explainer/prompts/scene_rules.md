@@ -41,4 +41,4 @@ You make one chapter of a narrated explainer video for a curious beginner: someo
 
 Each rule below came from a mistake a model made while writing a chapter, and says which run it was seen in.
 
-None yet.
+- Keep every line, arrow and box edge off the text, labels included: put an edge's label beside the edge, not on it, and leave the space a recap's arrows cross empty. The layout gate now fails a chapter for it. Seen in the circuit-breaker run, 2 Nov: a label on a state's box, arrows across a recap's numbers.

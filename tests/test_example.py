@@ -47,6 +47,28 @@ def test_card_and_table_draw():
     assert asyncio.run(trial_render(narration, KIT)) == (None, [])
 
 
+CROSSED = '''
+from manim import LEFT, RIGHT, Arrow, FadeIn
+from explainer.scenes.base import NarratedScene, card, text
+
+
+class Explainer(NarratedScene):
+    def construct(self):
+        with self.beat(0):
+            label = text("too many failures")
+            self.play(FadeIn(label), FadeIn(card("a long state name", width=1)))
+            self.play(FadeIn(Arrow(LEFT * 3, RIGHT * 3)))
+'''
+
+
+def test_a_line_through_text_is_caught_and_a_narrow_card_grows():
+    narration = ["A label with an arrow drawn right through it, " * 3]
+    gate, problems = asyncio.run(trial_render(narration, CROSSED))
+    assert gate == "layout"
+    assert any("Arrow is drawn through 'too many failures'" in p for p in problems)
+    assert not any("RoundedRectangle" in p for p in problems)
+
+
 def test_concat_keeps_both_chapters_and_marks_them():
     async def two_clips(work: Path) -> Path:
         from explainer.render import FFMPEG, run
