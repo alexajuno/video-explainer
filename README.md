@@ -36,6 +36,8 @@ Every step keeps its files and is skipped when they are there. A run that stoppe
 | `EXPLAINER_VOICE_MODEL` | `gpt-4o-mini-tts` | `tts-1` is the demo's older voice. |
 | `EXPLAINER_VOICE` | `coral` | An OpenAI voice. |
 
+The first video, from the blog post on tuning a circuit breaker (3,169 words), came out at 8 chapters and 9.9 minutes. It took 4.5 minutes to make, with 13 model calls costing $2.14 at list price (the `claude` CLI's figure), and 3 of the 8 chapters needed a second or third attempt. The voice speaks about 0.44 s a word, pauses included.
+
 ## The drawing kit
 
 `explainer/scenes/base.py` is what every chapter builds on: `NarratedScene` keeps each beat as long as its line, `text()`, `heading()`, `card()` (a box with text, for a state or a part of a system), `table()`, and one palette. There is no LaTeX: formulas are Unicode text (p₀ = 5%, ln(95) ≈ 4.55). The model's rules are `explainer/prompts/scene_rules.md` and `outline_rules.md`, and its example chapter is the demo's pH scene.
@@ -50,6 +52,6 @@ The tests check that the example chapter and the kit pass the gates, with a real
 
 ## Later
 
-- A vision model that looks at each beat's picture, since the layout gate only measures text boxes.
+- A vision model that looks at each beat's picture, since the layout gate only measures text boxes and the lines drawn through them.
 - LaTeX, for real formulas.
 - A container with no network for the model's code: the code filter is not a sandbox.
